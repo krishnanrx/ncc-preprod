@@ -1,0 +1,520 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model TDRequisition {
+  id              String    @id @default(cuid())
+  name            String
+  appointment     String
+  submittedOn     DateTime  @default(now())
+  fromUnit        String
+  toUnit          String
+  dateFrom        DateTime
+  dateTo          DateTime
+  purpose         String
+  trRule          String
+  coOcRemark      String?
+  coOcBy          String?
+  coOcAt          DateTime?
+  supdt           String?
+  supdtBy         String?
+  supdtAt         DateTime?
+  aoAction        String?
+  aoBy            String?
+  aoAt            DateTime?
+  cdrStatus       String    @default("Pending")
+  cdrBy           String?
+  cdrAt           DateTime?
+  status          String    @default("Pending")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  @@map("td_requisitions")
+}
+
+model GCITDRequisition {
+  id              String   @id @default(cuid())
+  rkName          String
+  appointment     String
+  submittedOn     DateTime @default(now())
+  fromUnit        String
+  toUnit          String
+  dateFrom        DateTime
+  dateTo          DateTime
+  nature          String
+  travelType      String
+  authority       String
+  sanctionLevel   String
+  aoApproval      String?
+  coOcApproval    String?
+  gpSupdtApproval String?
+  gpAoApproval    String?
+  gpCdrApproval   String?
+  status          String   @default("Pending")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@map("gci_td_requisitions")
+}
+
+model CHTDemand {
+  id                  String   @id @default(cuid())
+  indentNo            String   @unique
+  vehicleType         String
+  dateRequired        DateTime
+  timeRequired        String
+  locationFrom        String
+  destination         String
+  duration            String
+  demandFor           String
+  demandType          String
+  purpose             String
+  reason              String
+  expectedExpenditure Float
+  budgetHead          String
+  name                String
+  appointment         String
+  co                  String?
+  branch              String?
+  gpCdr               String?
+  status              String   @default("Pending")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  @@map("cht_demands")
+}
+
+model VehMovSanc {
+  id               String   @id @default(cuid())
+  vehType          String
+  baNumber         String
+  onwardDepartDate DateTime
+  onwardArrDate    DateTime
+  returnDepartDate DateTime
+  returnArrDate    DateTime
+  startLocation    String
+  destination      String
+  distanceKm       Float
+  kmRunInCY        Float
+  totalKmRun       Float
+  currentKmpl      Float
+  demandFor        String
+  moveType         String
+  purpose          String
+  status           String   @default("Pending")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  @@map("veh_mov_sanc")
+}
+
+model Camp {
+  id         String       @id @default(cuid())
+  campType   String
+  catcNo     String
+  location   String
+  campNrs    String?
+  govtCadets Int          @default(0)
+  sfCadets   Int          @default(0)
+  fsfsCadets Int          @default(0)
+  govtAno    Int          @default(0)
+  sfAno      Int          @default(0)
+  fsfsAno    Int          @default(0)
+  dateFrom   DateTime
+  dateTo     DateTime
+  details    String?
+  status     String       @default("Upcoming")
+  budgets    CampBudget[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  @@map("camps")
+}
+
+model CampBudget {
+  id              String    @id @default(cuid())
+  campId          String
+  camp            Camp      @relation(fields: [campId], references: [id], onDelete: Cascade)
+  unit            String
+  amount          Float
+  supdtApproval   String?
+  supdtApprovalBy String?
+  supdtApprovalAt DateTime?
+  aoApproval      String?
+  aoApprovalBy    String?
+  aoApprovalAt    DateTime?
+  cdrApproval     String?
+  cdrApprovalBy   String?
+  cdrApprovalAt   DateTime?
+  status          String    @default("Pending")
+  submittedOn     DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  @@map("camp_budgets")
+}
+
+model Institution {
+  id           String   @id @default(cuid())
+  unit         String
+  group        String?
+  name         String
+  type         String
+  latitude     Float?
+  longitude    Float?
+  govtVacancy  Int      @default(0)
+  sfVacancy    Int      @default(0)
+  fsfsVacancy  Int      @default(0)
+  totalVacancy Int      @default(0)
+  anoCtOs      AnoCto[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@map("institutions")
+}
+
+model AnoCto {
+  id            String      @id @default(cuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  category      String
+  number        String
+  rank          String
+  name          String
+  mobile        String?
+  unit          String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  @@map("ano_ctos")
+}
+
+model Unit {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  group     String?
+  location  String?
+  co        String?
+  contact   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("units")
+}
+
+model CodeHead {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  description String
+  category    String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("code_heads")
+}
+
+model FundAllotment {
+  id            String             @id @default(cuid())
+  codeHead      String
+  dateAllotted  DateTime
+  amount        Float
+  remarks       String?
+  createdBy     String             @default("HQ")
+  distributions FundDistribution[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  @@map("fund_allotments")
+}
+
+model FundDistribution {
+  id              String         @id @default(cuid())
+  allotmentId     String?
+  allotment       FundAllotment? @relation(fields: [allotmentId], references: [id])
+  unit            String
+  codeHead        String
+  amount          Float
+  distributedBy   String         @default("HQ")
+  supdtApproval   String?
+  supdtApprovalBy String?
+  supdtApprovalAt DateTime?
+  aoApproval      String?
+  aoApprovalBy    String?
+  aoApprovalAt    DateTime?
+  cdrApproval     String?
+  cdrApprovalBy   String?
+  cdrApprovalAt   DateTime?
+  cdaLetter       String?
+  status          String         @default("Pending")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  @@map("fund_distributions")
+}
+
+model FundDemand {
+  id              String    @id @default(cuid())
+  unit            String
+  codeHead        String
+  amount          Float
+  purpose         String
+  coApproval      String?
+  coApprovalBy    String?
+  coApprovalAt    DateTime?
+  supdtApproval   String?
+  supdtApprovalBy String?
+  supdtApprovalAt DateTime?
+  soApproval      String?
+  soApprovalBy    String?
+  soApprovalAt    DateTime?
+  cdrApproval     String?
+  cdrApprovalBy   String?
+  cdrApprovalAt   DateTime?
+  comments        String?
+  status          String    @default("Pending")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  @@map("fund_demands")
+}
+
+model FundExpenditure {
+  id             String   @id @default(cuid())
+  unit           String
+  codeHead       String
+  date           DateTime
+  amountSpent    Float
+  typeOfBooking  String
+  itemsPurchased String
+  enteredBy      String   @default("Unit")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@map("fund_expenditures")
+}
+
+model TRRule {
+  id          String   @id @default(cuid())
+  ruleNo      String   @unique
+  description String
+  category    String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("tr_rules")
+}
+
+model Vehicle {
+  id         String   @id @default(cuid())
+  baNumber   String   @unique
+  type       String
+  make       String
+  model      String
+  unit       String
+  authKmpl   Float    @default(12)
+  annualAuth Int      @default(12000)
+  kmRunCY    Float    @default(0)
+  totalKmRun Float    @default(0)
+  status     String   @default("Active")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@map("vehicles")
+}
+
+model UserSession {
+  id         String    @id @default(cuid())
+  username   String
+  name       String
+  role       String
+  ip         String?
+  userAgent  String?
+  loginAt    DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  logoutAt   DateTime?
+  active     Boolean   @default(true)
+  @@map("user_sessions")
+}
+
+model Permission {
+  id        String   @id @default(cuid())
+  username  String
+  module    String
+  canRead   Boolean  @default(true)
+  canWrite  Boolean  @default(false)
+  canApprove Boolean @default(false)
+  grantedBy String?
+  grantedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([username, module])
+  @@map("permissions")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String   // username
+  actorRole  String
+  action     String   // CREATE | UPDATE | APPROVE | REJECT | DELETE | LOGIN | LOGOUT
+  module     String   // TDRequisition | LeaveApplication | FundDemand | Member | etc.
+  recordId   String?
+  detail     String?  // human-readable summary
+  oldValue   String?  // JSON snapshot
+  newValue   String?  // JSON snapshot
+  ip         String?
+  createdAt  DateTime @default(now())
+  @@map("audit_logs")
+}
+
+model VehicleType {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  category    String   @default("General")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("vehicle_types")
+}
+
+model Rank {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  category  String
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("ranks")
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("branches")
+}
+
+model Ticket {
+  id          String           @id @default(cuid())
+  subject     String
+  content     String
+  attention   String
+  priority    String           @default("Moderate")
+  raisedBy    String
+  unit        String
+  documentUrl String?
+  status      String           @default("Active")
+  responses   TicketResponse[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  closedAt    DateTime?
+  @@map("tickets")
+}
+
+model TicketResponse {
+  id          String   @id @default(cuid())
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  content     String
+  respondedBy String
+  createdAt   DateTime @default(now())
+  @@map("ticket_responses")
+}
+
+model Message {
+  id           String    @id @default(cuid())
+  subject      String
+  content      String
+  branch       String?
+  postToCadets Boolean   @default(false)
+  documentName String?
+  documentUrl  String?
+  postedBy     String
+  unit         String?
+  group        String?
+  views        Int       @default(0)
+  status       String    @default("Active")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  archivedAt   DateTime?
+  @@map("messages")
+}
+
+model LeaveApplication {
+  id                 String    @id @default(cuid())
+  officerName        String
+  appointment        String
+  unit               String
+  leaveType          String
+  dateFrom           DateTime
+  dateTo             DateTime
+  prefix1            String?
+  prefix2            String?
+  suffix1            String?
+  suffix2            String?
+  prefixReason       String?
+  suffixReason       String?
+  alAvailable        Int       @default(0)
+  clAvailable        Int       @default(0)
+  rhAvailable        Int       @default(0)
+  dutyArrangement    String?
+  offrsRemaining     Int       @default(0)
+  addressDuringLeave String?
+  coApproval         String?
+  coApprovalBy       String?
+  coApprovalAt       DateTime?
+  supdtApproval      String?
+  supdtApprovalBy    String?
+  supdtApprovalAt    DateTime?
+  gpAoApproval       String?
+  gpAoApprovalBy     String?
+  gpAoApprovalAt     DateTime?
+  gpCdrApproval      String?
+  gpCdrApprovalBy    String?
+  gpCdrApprovalAt    DateTime?
+  sanctionLevel      String?
+  status             String    @default("Pending")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  @@map("leave_applications")
+}
+
+model LeavePlan {
+  id          String   @id @default(cuid())
+  officerName String
+  unit        String
+  leaveType   String
+  choiceNo    Int      @default(1)
+  dateFrom    DateTime
+  dateTo      DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("leave_plans")
+}
+
+model ChargeHandover {
+  id              String   @id @default(cuid())
+  fromAppt        String
+  toAppt          String
+  transferDate    DateTime
+  reason          String?
+  approvedBy      String?
+  status          String   @default("Requested")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@map("charge_handovers")
+}
+
+model Member {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  password     String?
+  name         String
+  rank         String
+  unit         String
+  appointment  String
+  role         String    @default("Viewer")
+  status       String    @default("Inactive")
+  lastLogin    DateTime?
+  lastLoginIp  String?
+  lastLoginLat Float?
+  lastLoginLng Float?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  @@map("members")
+}
